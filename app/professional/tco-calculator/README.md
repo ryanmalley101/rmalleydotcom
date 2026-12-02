@@ -125,7 +125,9 @@ calculators.
   commonly discount the two differently. One field used to cover both;
   `normalizeSolution` (and `sanitizeSolution`, for anything not normalized)
   copies an older link's discount into `licenseDiscountPct`, so old totals
-  don't move. The generic defaults set both to the same 30% / 25%.
+  don't move. Both default to 0% for every solution and vendor, so an
+  unedited comparison is at list price on both sides; a negotiated
+  discount is the user's to enter from a real quote.
 - **Per-solution, not scenario-level**: `fleetHalfLifeYears` and
   `warrantyYears` live on `SolutionInputs` since each side's camera
   hardware can have its own reliability/warranty, even when comparing two

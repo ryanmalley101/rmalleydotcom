@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionIcon, Anchor, Badge, Button, Group, NumberInput, Stack, Text, TextInput } from "@mantine/core";
+import { Accordion, ActionIcon, Anchor, Badge, Button, Group, NumberInput, Stack, Text, TextInput } from "@mantine/core";
 import { CalendarRange, DollarSign, Layers, Plus, Router, Tag, Trash2 } from "lucide-react";
 import { applianceOptionFit, chooseApplianceOption, type ApplianceOption, type ScenarioInputs, type SolutionInputs } from "../lib/model";
 import { sanitizeScenario, sanitizeSolution } from "../lib/sanitize";
@@ -17,9 +17,11 @@ const MODELS_HELP =
 
 // A cloud connector solution's appliance pricing: one price and capacity, or
 // a list of models to pick the cheapest fit from (see ApplianceOption).
-// Shared by the setup step and the results page's assumptions panel.
-export default function ConnectorFields({ sol, scenario, onChange }: {
-  sol: SolutionInputs; scenario: ScenarioInputs; onChange: (v: SolutionInputs) => void;
+// Shared by the setup step and the results page's assumptions panel. The
+// setup step passes `collapsible`, so a vendor's full model list (Verkada's
+// is six) starts closed in an accordion under the cheapest-fit summary.
+export default function ConnectorFields({ sol, scenario, onChange, collapsible = false }: {
+  sol: SolutionInputs; scenario: ScenarioInputs; onChange: (v: SolutionInputs) => void; collapsible?: boolean;
 }) {
   const options = Array.isArray(sol.applianceOptions) ? sol.applianceOptions : [];
   const setOptions = (applianceOptions: ApplianceOption[]) => onChange({ ...sol, applianceOptions });
@@ -47,18 +49,8 @@ export default function ConnectorFields({ sol, scenario, onChange }: {
   const chosen = chooseApplianceOption(clean, scn);
   const update = (id: string, patch: Partial<ApplianceOption>) => setOptions(options.map((o) => (o.id === id ? { ...o, ...patch } : o)));
 
-  return (
-    <Stack gap="xs" style={{ gridColumn: "1 / -1" }}>
-      <InfoLabel
-        label="Connector models" help={MODELS_HELP} size="var(--mantine-font-size-sm)"
-        extra={<SourceDot meta={fieldSourceInfo("applianceOptions", sol.applianceOptions, ...vendorEntriesFor(sol))} />}
-      />
-      {chosen && (
-        <Text size="xs" c={TEXT_MUTED}>
-          At {scn.retentionDays} days for {scn.cameras.toLocaleString()} cameras across {scn.sites.toLocaleString()} sites, the cheapest fit is{" "}
-          {chosen.units.toLocaleString()} × {chosen.option.label || "an unnamed model"} (${chosen.total.toLocaleString()} list).
-        </Text>
-      )}
+  const list = (
+    <Stack gap="xs">
       {options.map((o, i) => {
         const fit = applianceOptionFit(clean[i], scn);
         const used = chosen?.option.id === clean[i].id;
@@ -109,6 +101,31 @@ export default function ConnectorFields({ sol, scenario, onChange }: {
           Use one price instead
         </Button>
       </Group>
+    </Stack>
+  );
+
+  return (
+    <Stack gap="xs" style={{ gridColumn: "1 / -1" }}>
+      <InfoLabel
+        label="Connector models" help={MODELS_HELP} size="var(--mantine-font-size-sm)"
+        extra={<SourceDot meta={fieldSourceInfo("applianceOptions", sol.applianceOptions, ...vendorEntriesFor(sol))} />}
+      />
+      {chosen && (
+        <Text size="xs" c={TEXT_MUTED}>
+          At {scn.retentionDays} days for {scn.cameras.toLocaleString()} cameras across {scn.sites.toLocaleString()} sites, the cheapest fit is{" "}
+          {chosen.units.toLocaleString()} × {chosen.option.label || "an unnamed model"} (${chosen.total.toLocaleString()} list).
+        </Text>
+      )}
+      {collapsible ? (
+        <Accordion variant="separated">
+          <Accordion.Item value="models">
+            <Accordion.Control>
+              <Text size="sm" fw={500}>{options.length} connector model{options.length === 1 ? "" : "s"}</Text>
+            </Accordion.Control>
+            <Accordion.Panel>{list}</Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
+      ) : list}
     </Stack>
   );
 }
