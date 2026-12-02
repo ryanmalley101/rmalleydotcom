@@ -161,7 +161,7 @@ function CloudLicenseFields({ sol, scenario, onChange }: { sol: SolutionInputs; 
         />
       </Box>
       <SolutionField sol={sol} field="supportAddonPerCamYr" onChange={onChange} icon={Headset} />
-      {sol.migrationStrategy === "connector" && <ConnectorFields sol={sol} scenario={scenario} onChange={onChange} />}
+      {sol.migrationStrategy === "connector" && <ConnectorFields sol={sol} scenario={scenario} onChange={onChange} collapsible />}
     </>
   );
 }

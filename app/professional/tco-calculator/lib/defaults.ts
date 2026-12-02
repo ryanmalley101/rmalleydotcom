@@ -143,8 +143,8 @@ export function defaultSolution(id: "a" | "b", name: string, model: DeploymentMo
   if (model === "cloud") {
     return {
       id, name, model,
-      discountPct: 30,
-      licenseDiscountPct: 30,
+      discountPct: 0,
+      licenseDiscountPct: 0,
       cameraCost: 1200,
       bulkInstallLaborCost: 100,
       replacementInstallLaborCost: 250,
@@ -193,8 +193,8 @@ export function defaultSolution(id: "a" | "b", name: string, model: DeploymentMo
   }
   return {
     id, name, model,
-    discountPct: 25,
-    licenseDiscountPct: 25,
+    discountPct: 0,
+    licenseDiscountPct: 0,
     cameraCost: 700,
     bulkInstallLaborCost: 100,
     replacementInstallLaborCost: 250,

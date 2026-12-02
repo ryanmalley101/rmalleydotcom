@@ -15,7 +15,9 @@ test("default comparison snapshot", () => {
     // B was 520,015 before Verkada's connector models: the CC500-8TB fits its
     // 20-camera sites for less than the CC700 it used to be priced at. Both
     // rose by the same 15,515 when electricity was added (equal by default).
-    { a: 995387, b: 519496, crossover: 2 },
+    // A was 995,387 and B 519,496 before discounts defaulted to 0% (from 25%
+    // on-prem and 30% cloud), pricing both sides at list.
+    { a: 1065314, b: 624811, crossover: 2 },
   );
 });
 
